@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 
 import { colors, fontSizes, radius } from '../theme'
+import { getInitials } from '../utils/initials'
 
 import type { Size, Tone } from '../types'
 
@@ -23,20 +24,6 @@ const toneBackground: Record<Tone, string> = {
   success: colors.success,
   warning: colors.warning,
   danger: colors.danger
-}
-
-export function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter((part) => part.length > 0)
-
-  if (parts.length === 0) {
-    return '?'
-  }
-
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
 
 export function Avatar({ name, size = 'medium', tone = 'neutral', style }: AvatarProps) {

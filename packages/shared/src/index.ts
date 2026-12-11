@@ -1,8 +1,10 @@
 export { Alert } from './components/Alert'
 export type { AlertProps } from './components/Alert'
 
-export { Avatar, getInitials } from './components/Avatar'
+export { Avatar } from './components/Avatar'
 export type { AvatarProps } from './components/Avatar'
+
+export { getInitials } from './utils/initials'
 
 export { Badge } from './components/Badge'
 export type { BadgeProps } from './components/Badge'

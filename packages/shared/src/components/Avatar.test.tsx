@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 
-import { Avatar, getInitials } from './Avatar'
+import { Avatar } from './Avatar'
+import { getInitials } from '../utils/initials'
 
 describe('getInitials', () => {
   it('возвращает две первые буквы для одного слова', () => {
