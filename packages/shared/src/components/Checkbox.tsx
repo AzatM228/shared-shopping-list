@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { CSSProperties } from 'react'
+
 import { colors, fontSizes, spacing } from '../theme'
 
 export interface CheckboxProps {

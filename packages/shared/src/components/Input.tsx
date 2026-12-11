@@ -1,5 +1,6 @@
 import { forwardRef, useId } from 'react'
 import type { InputHTMLAttributes } from 'react'
+
 import { colors, fontSizes, radius, spacing } from '../theme'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {

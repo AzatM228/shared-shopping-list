@@ -1,7 +1,9 @@
 import { useState } from 'react'
+
 import { Alert, Card, Checkbox, PageHeader, colors, fontSizes, spacing } from '@shopping-list/shared'
-import { useRealtime } from '../realtime/RealtimeContext'
+
 import { resolveRealtimeUrl } from '../config/appConfig'
+import { useRealtime } from '../realtime/RealtimeContext'
 
 export function SettingsPage() {
   const { status, clientId } = useRealtime()

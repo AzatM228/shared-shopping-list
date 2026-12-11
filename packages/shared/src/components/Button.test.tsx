@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
 import { Button } from './Button'
 
 describe('Button', () => {
@@ -11,6 +12,7 @@ describe('Button', () => {
 
   it('вызывает onClick при клике', async () => {
     const handleClick = jest.fn()
+
     render(<Button onClick={handleClick}>Купить</Button>)
 
     await userEvent.click(screen.getByRole('button', { name: 'Купить' }))
@@ -20,9 +22,11 @@ describe('Button', () => {
 
   it('блокирует кнопку и помечает aria-busy в состоянии загрузки', async () => {
     const handleClick = jest.fn()
+
     render(<Button loading onClick={handleClick}>Сохранить</Button>)
 
     const button = screen.getByRole('button', { name: 'Сохранить' })
+
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('aria-busy', 'true')
 
@@ -32,6 +36,7 @@ describe('Button', () => {
 
   it('не вызывает onClick при disabled', async () => {
     const handleClick = jest.fn()
+
     render(<Button disabled onClick={handleClick}>Стоп</Button>)
 
     await userEvent.click(screen.getByRole('button', { name: 'Стоп' }))
@@ -61,6 +66,7 @@ describe('Button', () => {
     render(<Button type="submit" style={{ marginTop: 4 }}>Отправить</Button>)
 
     const button = screen.getByRole('button', { name: 'Отправить' })
+
     expect(button).toHaveAttribute('type', 'submit')
     expect(button).toHaveStyle({ marginTop: '4px' })
   })

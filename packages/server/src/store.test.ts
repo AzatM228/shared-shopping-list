@@ -1,4 +1,5 @@
 import { ShoppingListStore } from './store.js'
+
 import type { ShoppingList } from './types.js'
 
 describe('ShoppingListStore', () => {
@@ -23,6 +24,7 @@ describe('ShoppingListStore', () => {
 
   it('возвращает все созданные списки', () => {
     const store = new ShoppingListStore()
+
     store.create({ title: 'Первый', ownerId: 'user-1' })
     store.create({ title: 'Второй', ownerId: 'user-1' })
 

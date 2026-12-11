@@ -1,8 +1,9 @@
 import { Avatar, Button, Card, PageHeader, colors, fontSizes, spacing } from '@shopping-list/shared'
-import { useAuth } from '../auth/AuthContext'
-import { useLists } from '../lists/ListsContext'
 import { useNavigate } from 'react-router-dom'
+
+import { useAuth } from '../auth/AuthContext'
 import { ROUTES } from '../config/appConfig'
+import { useLists } from '../lists/ListsContext'
 
 export function ProfilePage() {
   const { user, logout } = useAuth()

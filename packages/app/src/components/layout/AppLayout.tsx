@@ -1,5 +1,6 @@
-import { Outlet } from 'react-router-dom'
 import { colors, spacing } from '@shopping-list/shared'
+import { Outlet } from 'react-router-dom'
+
 import { AppHeader } from './AppHeader'
 import { SidebarNav } from './SidebarNav'
 

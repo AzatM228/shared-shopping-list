@@ -1,9 +1,12 @@
-import { createServer as createHttpServer } from 'node:http'
-import type { Server as HttpServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
+import { createServer as createHttpServer } from 'node:http'
+
 import { WebSocket, WebSocketServer } from 'ws'
+
 import { ShoppingListStore } from './store.js'
+
 import type { ClientMessage, ServerMessage, ShoppingList } from './types.js'
+import type { Server as HttpServer } from 'node:http'
 
 export interface RealtimeServer {
   readonly store: ShoppingListStore
@@ -98,6 +101,7 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
     switch (message.type) {
       case 'join': {
         const room = rooms.get(message.listId) ?? new Set<WebSocket>()
+
         room.add(socket)
         rooms.set(message.listId, room)
 
@@ -111,10 +115,12 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
 
         break
       }
+
       case 'leave': {
         rooms.get(message.listId)?.delete(socket)
         break
       }
+
       case 'item:add': {
         const item = store.addItem(message.listId, { title: message.title, quantity: message.quantity })
 
@@ -131,6 +137,7 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
 
         break
       }
+
       case 'item:toggle': {
         const item = store.toggleItem(message.listId, message.itemId, message.done)
 
@@ -147,6 +154,7 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
 
         break
       }
+
       case 'item:remove': {
         const removed = store.removeItem(message.listId, message.itemId)
 
@@ -164,6 +172,7 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
         break
       }
       case 'lists:hello':
+      // falls through
       case 'lists:state': {
         // Синхронизация полного состояния: объединяем присланные списки
         // с хранилищем и рассылаем актуальную версию всем участникам.
@@ -190,6 +199,7 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
 
       if (!message) {
         send(socket, { type: 'error', message: 'Некорректное сообщение' })
+
         return
       }
 
@@ -205,6 +215,7 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
     new Promise((resolve) => {
       httpServer.listen(port, () => {
         const address = httpServer.address()
+
         resolve(typeof address === 'object' && address !== null ? address.port : port)
       })
     })
@@ -216,6 +227,7 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
         httpServer.close((error) => {
           if (error) {
             reject(error)
+
             return
           }
 

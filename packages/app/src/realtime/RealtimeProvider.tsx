@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+
 import { RealtimeClient } from './RealtimeClient'
-import type { RealtimeTransport, SyncEnvelope, SyncStatus } from './RealtimeClient'
-import { WebSocketRealtimeClient } from './WebSocketRealtimeClient'
 import { RealtimeContext } from './RealtimeContext'
-import type { RealtimeContextValue } from './RealtimeContext'
+import { WebSocketRealtimeClient } from './WebSocketRealtimeClient'
 import { resolveRealtimeUrl } from '../config/appConfig'
-import type { ShoppingList } from '../types'
 import { createId } from '../utils/id'
+
+import type { RealtimeTransport, SyncEnvelope, SyncStatus } from './RealtimeClient'
+import type { RealtimeContextValue } from './RealtimeContext'
+import type { ShoppingList } from '../types'
 
 export interface RealtimeProviderProps {
   readonly children: ReactNode

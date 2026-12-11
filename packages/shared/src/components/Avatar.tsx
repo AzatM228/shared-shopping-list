@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
+
 import { colors, fontSizes, radius } from '../theme'
+
 import type { Size, Tone } from '../types'
 
 export interface AvatarProps {

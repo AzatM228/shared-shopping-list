@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+
 import {
   Badge,
   Button,
@@ -11,8 +11,10 @@ import {
   fontSizes,
   spacing
 } from '@shopping-list/shared'
-import { useLists, summarizeProgress } from '../lists/ListsContext'
+import { Link, useNavigate } from 'react-router-dom'
+
 import { ROUTES } from '../config/appConfig'
+import { useLists, summarizeProgress } from '../lists/ListsContext'
 
 export function ListsPage() {
   const { lists, createList } = useLists()

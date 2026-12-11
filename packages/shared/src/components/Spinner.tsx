@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
+
 import { colors, fontSizes, spacing } from '../theme'
+
 import type { Size } from '../types'
 
 export interface SpinnerProps {

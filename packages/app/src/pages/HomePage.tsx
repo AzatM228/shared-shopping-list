@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom'
 import { Badge, Button, Card, PageHeader, colors, fontSizes, spacing } from '@shopping-list/shared'
+import { Link } from 'react-router-dom'
+
 import { useAuth } from '../auth/AuthContext'
-import { useLists } from '../lists/ListsContext'
 import { ROUTES } from '../config/appConfig'
+import { useLists } from '../lists/ListsContext'
 
 export function HomePage() {
   const { isAuthenticated, user } = useAuth()

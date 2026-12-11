@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+
 import { colors, fontSizes, spacing } from '../theme'
 
 export interface EmptyStateProps {

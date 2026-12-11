@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom'
 import { colors, fontSizes, radius, spacing } from '@shopping-list/shared'
+import { NavLink } from 'react-router-dom'
+
 import { ROUTES } from '../../config/appConfig'
 
 interface NavItem {

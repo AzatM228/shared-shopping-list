@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
 import { Input } from './Input'
 
 describe('Input', () => {
@@ -25,6 +26,7 @@ describe('Input', () => {
 
   it('обрабатывает ввод символов', async () => {
     const handleChange = jest.fn()
+
     render(<Input label="Поиск" onChange={handleChange} />)
 
     await userEvent.type(screen.getByLabelText('Поиск'), 'a')

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+
 import type { ShoppingItem, ShoppingList } from './types.js'
 
 export interface CreateListInput {
@@ -24,7 +25,9 @@ export class ShoppingListStore {
 
   /**
    * Объединяет входящее состояние с текущим хранилищем, оставляя
-   * для каждого списка более свежую версию (по полю updatedAt).
+   * для каждого списка строго более свежую версию (по полю updatedAt).
+   * При равных отметках времени сохраняется текущая версия, чтобы не
+   * затирать данные одинакового возраста.
    * Используется протоколом реального времени (`lists:hello`/`lists:state`).
    */
   mergeState(incoming: readonly ShoppingList[]): ShoppingList[] {
@@ -32,7 +35,7 @@ export class ShoppingListStore {
       const existing = this.lists.get(list.id)
       const isNewer =
         !existing ||
-        new Date(list.updatedAt).getTime() >= new Date(existing.updatedAt).getTime()
+        new Date(list.updatedAt).getTime() > new Date(existing.updatedAt).getTime()
 
       if (isNewer) {
         this.lists.set(list.id, list)

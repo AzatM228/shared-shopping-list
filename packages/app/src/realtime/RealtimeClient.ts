@@ -57,6 +57,7 @@ export class RealtimeClient implements RealtimeTransport {
   connect(): void {
     if (typeof BroadcastChannel === 'undefined') {
       this.setStatus('local')
+
       return
     }
 

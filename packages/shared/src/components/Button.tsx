@@ -1,6 +1,8 @@
 import { forwardRef } from 'react'
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
+
 import { colors, fontSizes, radius, spacing } from '../theme'
+
 import type { Size } from '../types'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger'

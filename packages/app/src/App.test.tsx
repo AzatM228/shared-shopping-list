@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
 import { App } from './App'
 
 const renderAt = (path: string) => {
@@ -30,6 +31,7 @@ describe('App', () => {
 
   it('после входа открывает страницу списков', async () => {
     const user = userEvent.setup()
+
     renderAt('/login')
 
     await user.type(screen.getByLabelText('Email'), 'ivan@example.com')

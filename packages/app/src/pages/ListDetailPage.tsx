@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+
 import {
   Alert,
   Badge,
@@ -13,8 +13,10 @@ import {
   fontSizes,
   spacing
 } from '@shopping-list/shared'
-import { summarizeProgress, useLists } from '../lists/ListsContext'
+import { Link, useParams } from 'react-router-dom'
+
 import { ROUTES } from '../config/appConfig'
+import { summarizeProgress, useLists } from '../lists/ListsContext'
 
 export function ListDetailPage() {
   const { listId = '' } = useParams<{ listId: string }>()
@@ -46,6 +48,7 @@ export function ListDetailPage() {
     }
 
     const parsed = Number.parseInt(quantity, 10)
+
     addItem(list.id, title.trim(), Number.isNaN(parsed) || parsed < 1 ? 1 : parsed)
     setTitle('')
     setQuantity('1')
@@ -64,6 +67,7 @@ export function ListDetailPage() {
       />
       <Card title="Добавить товар">
         <form
+          noValidate
           onSubmit={handleAdd}
           style={{ display: 'flex', gap: spacing.sm, alignItems: 'flex-end', flexWrap: 'wrap' }}
         >

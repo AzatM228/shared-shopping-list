@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
 import { Button, EmptyState } from '@shopping-list/shared'
+import { Link } from 'react-router-dom'
+
 import { ROUTES } from '../config/appConfig'
 
 export function NotFoundPage() {

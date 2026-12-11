@@ -1,5 +1,7 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
+
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+
 import { useAuth } from '../auth/AuthContext'
 import { ROUTES } from '../config/appConfig'
 

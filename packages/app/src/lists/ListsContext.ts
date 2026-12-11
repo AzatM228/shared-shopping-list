@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+
 import type { MemberRole, ShoppingList } from '../types'
 
 export interface ListsContextValue {
@@ -46,7 +47,7 @@ export const mergeLists = (
     const existing = merged.get(list.id)
     const isNewer =
       !existing ||
-      new Date(list.updatedAt).getTime() >= new Date(existing.updatedAt).getTime()
+      new Date(list.updatedAt).getTime() > new Date(existing.updatedAt).getTime()
 
     if (isNewer) {
       merged.set(list.id, list)

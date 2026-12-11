@@ -1,5 +1,7 @@
 import { WebSocket } from 'ws'
+
 import { createRealtimeServer } from './server.js'
+
 import type { RealtimeServer } from './server.js'
 import type { ServerMessage } from './types.js'
 
@@ -16,6 +18,7 @@ class TestClient {
 
       if (waiter) {
         waiter(message)
+
         return
       }
 
@@ -61,8 +64,10 @@ describe('realtime server', () => {
 
   const connect = async (): Promise<TestClient> => {
     const client = new TestClient(`ws://localhost:${port}`)
+
     clients.push(client)
     await client.open()
+
     return client
   }
 

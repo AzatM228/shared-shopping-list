@@ -1,17 +1,18 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+
 import { AuthProvider } from './auth/AuthProvider'
-import { RealtimeProvider } from './realtime/RealtimeProvider'
-import { ListsProvider } from './lists/ListsProvider'
 import { AppLayout } from './components/layout/AppLayout'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { ListsProvider } from './lists/ListsProvider'
 import { HomePage } from './pages/HomePage'
-import { LoginPage } from './pages/LoginPage'
-import { ListsPage } from './pages/ListsPage'
 import { ListDetailPage } from './pages/ListDetailPage'
 import { ListMembersPage } from './pages/ListMembersPage'
+import { ListsPage } from './pages/ListsPage'
+import { LoginPage } from './pages/LoginPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { SettingsPage } from './pages/SettingsPage'
-import { NotFoundPage } from './pages/NotFoundPage'
+import { RealtimeProvider } from './realtime/RealtimeProvider'
 
 export function App() {
   return (

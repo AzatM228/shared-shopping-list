@@ -1,8 +1,9 @@
-import { Link, useNavigate } from 'react-router-dom'
 import { Avatar, Button, colors, fontSizes, spacing } from '@shopping-list/shared'
+import { Link, useNavigate } from 'react-router-dom'
+
 import { useAuth } from '../../auth/AuthContext'
-import { SyncStatusIndicator } from '../../realtime/SyncStatusIndicator'
 import { ROUTES } from '../../config/appConfig'
+import { SyncStatusIndicator } from '../../realtime/SyncStatusIndicator'
 
 export function AppHeader() {
   const { user, isAuthenticated, logout } = useAuth()

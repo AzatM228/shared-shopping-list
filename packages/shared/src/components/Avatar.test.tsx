@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+
 import { Avatar, getInitials } from './Avatar'
 
 describe('getInitials', () => {
@@ -20,6 +21,7 @@ describe('Avatar', () => {
     render(<Avatar name="Мария Сидорова" />)
 
     const avatar = screen.getByRole('img', { name: 'Мария Сидорова' })
+
     expect(avatar).toHaveTextContent('МС')
   })
 

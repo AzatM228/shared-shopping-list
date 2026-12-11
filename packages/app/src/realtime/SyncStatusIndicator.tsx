@@ -1,7 +1,9 @@
 import { Badge } from '@shopping-list/shared'
-import type { Tone } from '@shopping-list/shared'
+
 import { useRealtime } from './RealtimeContext'
+
 import type { SyncStatus } from './RealtimeClient'
+import type { Tone } from '@shopping-list/shared'
 
 const STATUS_TONE: Record<SyncStatus, Tone> = {
   connecting: 'warning',

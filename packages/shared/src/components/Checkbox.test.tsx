@@ -1,10 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
 import { Checkbox } from './Checkbox'
 
 describe('Checkbox', () => {
   it('передаёт новое состояние при клике по подписи', async () => {
     const handleChange = jest.fn()
+
     render(<Checkbox checked={false} onChange={handleChange} label="Молоко" />)
 
     await userEvent.click(screen.getByLabelText('Молоко'))

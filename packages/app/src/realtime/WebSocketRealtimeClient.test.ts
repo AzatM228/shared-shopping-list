@@ -1,4 +1,5 @@
 import { WebSocketRealtimeClient } from './WebSocketRealtimeClient'
+
 import type { SyncEnvelope, SyncStatus } from './RealtimeClient'
 import type { ShoppingList } from '../types'
 
@@ -71,6 +72,7 @@ describe('WebSocketRealtimeClient', () => {
   it('подключается, меняет статус и отправляет приветствие', () => {
     const client = new WebSocketRealtimeClient('client-1', 'ws://localhost:4000')
     const statuses: SyncStatus[] = []
+
     client.onStatusChange((status) => statuses.push(status))
 
     client.connect()
@@ -106,6 +108,7 @@ describe('WebSocketRealtimeClient', () => {
   it('публикует изменения и доставляет полученное состояние подписчикам', () => {
     const client = new WebSocketRealtimeClient('client-1', 'ws://localhost:4000')
     const received: SyncEnvelope[] = []
+
     client.onMessage((envelope) => received.push(envelope))
 
     client.connect()
@@ -128,6 +131,7 @@ describe('WebSocketRealtimeClient', () => {
   it('игнорирует собственные и некорректные сообщения', () => {
     const client = new WebSocketRealtimeClient('client-1', 'ws://localhost:4000')
     const received: SyncEnvelope[] = []
+
     client.onMessage((envelope) => received.push(envelope))
 
     client.connect()
@@ -146,6 +150,7 @@ describe('WebSocketRealtimeClient', () => {
     jest.useFakeTimers()
 
     const client = new WebSocketRealtimeClient('client-1', 'ws://localhost:4000')
+
     client.connect()
     current().open()
 
@@ -165,6 +170,7 @@ describe('WebSocketRealtimeClient', () => {
     jest.useFakeTimers()
 
     const client = new WebSocketRealtimeClient('client-1', 'ws://localhost:4000')
+
     client.connect()
     current().open()
 
@@ -181,6 +187,7 @@ describe('WebSocketRealtimeClient', () => {
     ;(globalThis as { WebSocket?: unknown }).WebSocket = undefined
 
     const client = new WebSocketRealtimeClient('client-1', 'ws://localhost:4000')
+
     client.connect()
 
     expect(client.getStatus()).toBe('local')

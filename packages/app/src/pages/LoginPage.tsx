@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { Alert, Button, Card, Input, PageHeader, spacing } from '@shopping-list/shared'
+import { useLocation, useNavigate } from 'react-router-dom'
+
 import { useAuth } from '../auth/AuthContext'
 import { ROUTES } from '../config/appConfig'
 
@@ -28,6 +30,7 @@ export function LoginPage() {
     login(email.trim())
 
     const state = location.state as LocationState | null
+
     navigate(state?.from ?? ROUTES.lists, { replace: true })
   }
 

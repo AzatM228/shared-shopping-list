@@ -1,7 +1,10 @@
-import type { ShoppingList } from '../types'
+import { RealtimeClient } from './RealtimeClient'
+
 import type { RealtimeTransport, SyncEnvelope, SyncStatus } from './RealtimeClient'
+import type { ShoppingList } from '../types'
 
 const RECONNECT_DELAY_MS = 1500
+const MAX_RECONNECT_ATTEMPTS = 3
 
 interface IncomingMessage {
   readonly type?: string
@@ -14,6 +17,9 @@ interface IncomingMessage {
  * Подключается к Node.js-серверу, обменивается полным состоянием списков
  * (`lists:hello` при подключении, `lists:state` при изменениях) и
  * автоматически переподключается при разрыве связи.
+ *
+ * Если после нескольких неудачных попыток сервер недоступен, транспорт
+ * переключается на локальный канал `BroadcastChannel` (сценарий A6 из mvp.md).
  */
 export class WebSocketRealtimeClient implements RealtimeTransport {
   readonly clientId: string
@@ -22,7 +28,9 @@ export class WebSocketRealtimeClient implements RealtimeTransport {
   private socket: WebSocket | null = null
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   private shouldReconnect = false
+  private reconnectAttempts = 0
   private lastState: ShoppingList[] = []
+  private fallback: RealtimeClient | null = null
   private readonly messageListeners = new Set<(envelope: SyncEnvelope) => void>()
   private readonly statusListeners = new Set<(status: SyncStatus) => void>()
 
@@ -37,11 +45,13 @@ export class WebSocketRealtimeClient implements RealtimeTransport {
 
   connect(): void {
     if (typeof WebSocket === 'undefined') {
-      this.setStatus('local')
+      this.activateFallback()
+
       return
     }
 
     this.shouldReconnect = true
+    this.reconnectAttempts = 0
     this.open()
   }
 
@@ -54,6 +64,7 @@ export class WebSocketRealtimeClient implements RealtimeTransport {
     }
 
     const socket = this.socket
+
     this.socket = null
 
     if (socket) {
@@ -61,11 +72,22 @@ export class WebSocketRealtimeClient implements RealtimeTransport {
       socket.close()
     }
 
+    if (this.fallback) {
+      this.fallback.disconnect()
+      this.fallback = null
+    }
+
     this.setStatus('disconnected')
   }
 
   publish(lists: readonly ShoppingList[]): void {
     this.lastState = [...lists]
+
+    if (this.fallback) {
+      this.fallback.publish(this.lastState)
+
+      return
+    }
 
     this.send({ type: 'lists:state', senderId: this.clientId, lists: this.lastState })
   }
@@ -90,9 +112,11 @@ export class WebSocketRealtimeClient implements RealtimeTransport {
     this.setStatus('connecting')
 
     const socket = new WebSocket(this.url)
+
     this.socket = socket
 
     socket.onopen = () => {
+      this.reconnectAttempts = 0
       this.setStatus('connected')
       this.send({ type: 'lists:hello', senderId: this.clientId, lists: this.lastState })
     }
@@ -104,12 +128,22 @@ export class WebSocketRealtimeClient implements RealtimeTransport {
     socket.onclose = () => {
       this.socket = null
 
-      if (this.shouldReconnect) {
-        this.setStatus('connecting')
-        this.scheduleReconnect()
-      } else {
+      if (!this.shouldReconnect) {
         this.setStatus('disconnected')
+
+        return
       }
+
+      this.reconnectAttempts += 1
+
+      if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+        this.activateFallback()
+
+        return
+      }
+
+      this.setStatus('connecting')
+      this.scheduleReconnect()
     }
 
     socket.onerror = () => {
@@ -134,6 +168,8 @@ export class WebSocketRealtimeClient implements RealtimeTransport {
       return
     }
 
+    this.lastState = parsed.lists
+
     const envelope: SyncEnvelope = {
       type: 'lists:state',
       senderId: parsed.senderId ?? 'server',
@@ -141,6 +177,45 @@ export class WebSocketRealtimeClient implements RealtimeTransport {
     }
 
     this.messageListeners.forEach((listener) => listener(envelope))
+  }
+
+  /**
+   * Переключает транспорт на локальный канал `BroadcastChannel`, когда
+   * сетевое подключение установить не удалось. Так приложение продолжает
+   * синхронизировать состояние между вкладками без сервера, а индикатор
+   * показывает «Локальная синхронизация» вместо бесконечного «Подключение…».
+   */
+  private activateFallback(): void {
+    if (this.fallback) {
+      return
+    }
+
+    this.shouldReconnect = false
+
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer)
+      this.reconnectTimer = null
+    }
+
+    const socket = this.socket
+
+    this.socket = null
+
+    if (socket) {
+      socket.onclose = null
+      socket.close()
+    }
+
+    const fallback = new RealtimeClient(this.clientId)
+
+    fallback.onMessage((envelope) => {
+      this.messageListeners.forEach((listener) => listener(envelope))
+    })
+    fallback.connect()
+    fallback.publish(this.lastState)
+    this.fallback = fallback
+
+    this.setStatus('local')
   }
 
   private send(message: unknown): void {

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+
 import type { ShoppingList } from '../types'
 import type { SyncEnvelope, SyncStatus } from './RealtimeClient'
 

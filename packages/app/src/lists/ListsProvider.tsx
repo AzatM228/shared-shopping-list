@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+
 import { ListsContext, mergeLists } from './ListsContext'
-import type { ListsContextValue } from './ListsContext'
-import { useRealtime } from '../realtime/RealtimeContext'
 import { CURRENT_USER, createInitialLists } from '../data/mockData'
+import { useRealtime } from '../realtime/RealtimeContext'
 import { createId } from '../utils/id'
+
+import type { ListsContextValue } from './ListsContext'
 import type { MemberRole, ShoppingList } from '../types'
 
 export interface ListsProviderProps {

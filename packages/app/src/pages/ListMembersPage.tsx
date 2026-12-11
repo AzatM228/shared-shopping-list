@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+
 import {
   Avatar,
   Badge,
@@ -12,10 +12,13 @@ import {
   fontSizes,
   spacing
 } from '@shopping-list/shared'
-import type { Tone } from '@shopping-list/shared'
-import { useLists } from '../lists/ListsContext'
+import { Link, useParams } from 'react-router-dom'
+
 import { ROUTES } from '../config/appConfig'
+import { useLists } from '../lists/ListsContext'
+
 import type { MemberRole } from '../types'
+import type { Tone } from '@shopping-list/shared'
 
 const ROLE_LABEL: Record<MemberRole, string> = {
   owner: 'Владелец',

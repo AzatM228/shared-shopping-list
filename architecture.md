@@ -308,42 +308,43 @@ moduleNameMapper: {
 
 | Библиотека | Версия | Назначение |
 | --- | --- | --- |
-| `react` | ^18.3.1 | UI-библиотека |
-| `react-dom` | ^18.3.1 | Рендеринг в DOM |
+| `react` | ^19.3.0 | UI-библиотека |
+| `react-dom` | ^19.3.0 | Рендеринг в DOM |
 | `react-router-dom` | ^6.28.0 | Роутинг, вложенные и защищённые маршруты |
 | `@shopping-list/shared` | `*` (workspace) | Библиотека общих компонентов |
-| `vite` | ^5.4.11 | Сборка и dev-сервер |
-| `@vitejs/plugin-react` | ^4.3.4 | React-плагин для Vite (Fast Refresh) |
-| `typescript` | ^5.6.3 | Язык разработки |
-| `jest` | ^29.7.0 | Тестовый фреймворк |
-| `jest-environment-jsdom` | ^29.7.0 | DOM-окружение для тестов |
-| `babel-jest` / `@babel/core` / `@babel/preset-env` / `@babel/preset-react` / `@babel/preset-typescript` | ^29.7.0 / ^7.26.0 / ^7.26.0 / ^7.26.3 / ^7.26.0 | Транспиляция TS/JSX для Jest |
-| `@testing-library/react` | ^16.0.1 | Тестирование React-компонентов |
+| `vite` | ^7.1.11 | Сборка и dev-сервер |
+| `@vitejs/plugin-react` | ^5.0.4 | React-плагин для Vite (Fast Refresh) |
+| `typescript` | ~5.9.3 | Язык разработки |
+| `jest` | ^30.2.0 | Тестовый фреймворк |
+| `jest-environment-jsdom` | ^30.2.0 | DOM-окружение для тестов |
+| `babel-jest` / `@babel/core` / `@babel/preset-env` / `@babel/preset-react` / `@babel/preset-typescript` | ^30.2.0 / ^7.26.0 / ^7.26.0 / ^7.26.3 / ^7.26.0 | Транспиляция TS/JSX для Jest |
+| `@testing-library/react` | ^16.3.0 | Тестирование React-компонентов |
 | `@testing-library/dom` | ^10.4.0 | DOM-утилиты Testing Library |
-| `@testing-library/jest-dom` | ^6.6.3 | Доп. матчеры Jest |
-| `@testing-library/user-event` | ^14.5.2 | Эмуляция действий пользователя |
-| `eslint` | ^9.15.0 | Линтер |
-| `@eslint/js` | ^9.15.0 | Базовые правила ESLint |
-| `typescript-eslint` | ^8.15.0 | Правила TS для ESLint |
-| `eslint-plugin-react-hooks` | ^5.0.0 | Правила хуков React |
-| `globals` | ^15.12.0 | Наборы глобальных переменных для ESLint |
+| `@testing-library/jest-dom` | ~6.9.1 | Доп. матчеры Jest |
+| `@testing-library/user-event` | ^14.6.1 | Эмуляция действий пользователя |
+| `eslint` | ^9.36.0 | Линтер |
+| `@eslint/js` | ^9.36.0 | Базовые правила ESLint |
+| `typescript-eslint` | ^8.45.0 | Правила TS для ESLint |
+| `eslint-plugin-react-hooks` | ^7.1.1 | Правила хуков React |
+| `eslint-plugin-import` / `eslint-plugin-react` / `eslint-plugin-react-refresh` | ^2.32.0 / ^7.37.5 / ^0.5.7 | Правила импортов, React и Fast Refresh для ESLint |
+| `globals` | ^17.13.0 | Наборы глобальных переменных для ESLint |
 | `identity-obj-proxy` | ^3.0.0 | Заглушка CSS-модулей в Jest |
-| `@types/react` / `@types/react-dom` / `@types/jest` | ^18.3.12 / ^18.3.1 / ^29.5.14 | Типы |
+| `@types/react` / `@types/react-dom` / `@types/jest` / `@types/node` | ^19.3.0 / ^19.3.0 / ^30.0.0 / ^26.6.4 | Типы |
 
 ### 8.2. Библиотека общих компонентов (`@shopping-list/shared`)
 
 | Библиотека | Версия | Назначение |
 | --- | --- | --- |
-| `react` / `react-dom` | ^18.3.1 (peerDependencies `>=18.0.0`) | Базовые зависимости компонентов |
-| `typescript` | ^5.6.3 | Язык разработки, генерация `.d.ts` |
-| `jest` | ^29.7.0 | Юнит-тесты компонентов |
-| `jest-environment-jsdom` | ^29.7.0 | DOM-окружение |
-| `@testing-library/react` | ^16.0.1 | Тестирование компонентов |
+| `react` / `react-dom` | ^19.3.0 (peerDependencies `^19.3.0`) | Базовые зависимости компонентов |
+| `typescript` | ~5.9.3 | Язык разработки, генерация `.d.ts` |
+| `jest` | ^30.2.0 | Юнит-тесты компонентов |
+| `jest-environment-jsdom` | ^30.2.0 | DOM-окружение |
+| `@testing-library/react` | ^16.3.0 | Тестирование компонентов |
 | `@testing-library/dom` | ^10.4.0 | DOM-утилиты |
-| `@testing-library/jest-dom` | ^6.6.3 | Доп. матчеры |
-| `@testing-library/user-event` | ^14.5.2 | Эмуляция действий пользователя |
+| `@testing-library/jest-dom` | ~6.9.1 | Доп. матчеры |
+| `@testing-library/user-event` | ^14.6.1 | Эмуляция действий пользователя |
 | `babel-jest` / `@babel/*` | см. выше | Транспиляция для Jest |
-| `eslint` / `@eslint/js` / `typescript-eslint` / `eslint-plugin-react-hooks` / `globals` | см. §8.1 | Линтинг |
+| `eslint` / `@eslint/js` / `typescript-eslint` / `eslint-plugin-react-hooks` / `eslint-plugin-import` / `eslint-plugin-react` / `eslint-plugin-react-refresh` / `globals` | см. §8.1 | Линтинг |
 | `@types/react` / `@types/react-dom` / `@types/jest` | см. §8.1 | Типы |
 
 ### 8.3. Сервер (`@shopping-list/server`)
@@ -352,13 +353,13 @@ moduleNameMapper: {
 | --- | --- | --- |
 | `ws` | ^8.18.0 | WebSocket-сервер реального времени |
 | `tsx` | ^4.19.2 | Запуск TS-сервера в dev-режиме (`--watch`) |
-| `typescript` | ^5.6.3 | Язык разработки |
-| `jest` | ^29.7.0 | Тесты хранилища и сервера |
+| `typescript` | ~5.9.3 | Язык разработки |
+| `jest` | ^30.2.0 | Тесты хранилища и сервера |
 | `babel-jest` / `@babel/*` | см. выше | Транспиляция для Jest |
-| `eslint` / `@eslint/js` / `typescript-eslint` / `globals` | см. §8.1 | Линтинг |
-| `@types/node` | ^22.10.1 | Типы Node.js |
+| `eslint` / `@eslint/js` / `typescript-eslint` / `eslint-plugin-import` / `globals` | см. §8.1 | Линтинг |
+| `@types/node` | ^26.6.4 | Типы Node.js |
 | `@types/ws` | ^8.5.13 | Типы `ws` |
-| `@types/jest` | ^29.5.14 | Типы Jest |
+| `@types/jest` | ^30.0.0 | Типы Jest |
 
 ## 9. Общие технические решения
 

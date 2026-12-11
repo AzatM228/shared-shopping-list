@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
+
 import { colors, fontSizes, radius, spacing } from '../theme'
+
 import type { Tone } from '../types'
 
 export interface BadgeProps {
