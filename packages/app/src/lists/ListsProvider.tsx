@@ -32,6 +32,12 @@ export function ListsProvider({ children }: ListsProviderProps) {
     return unsubscribe
   }, [subscribe])
 
+  // Публикуем стартовое состояние, чтобы сервер и другие клиенты
+  // получили текущие списки при подключении.
+  useEffect(() => {
+    publish(listsRef.current)
+  }, [publish])
+
   const commit = useCallback((next: ShoppingList[]) => {
     listsRef.current = next
     setLists(next)

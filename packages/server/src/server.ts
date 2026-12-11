@@ -3,7 +3,7 @@ import type { Server as HttpServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { WebSocket, WebSocketServer } from 'ws'
 import { ShoppingListStore } from './store.js'
-import type { ClientMessage, ServerMessage } from './types.js'
+import type { ClientMessage, ServerMessage, ShoppingList } from './types.js'
 
 export interface RealtimeServer {
   readonly store: ShoppingListStore
@@ -15,6 +15,18 @@ export interface RealtimeServer {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
+
+const isShoppingListArray = (value: unknown): value is ShoppingList[] =>
+  Array.isArray(value) &&
+  value.every(
+    (entry) =>
+      isRecord(entry) &&
+      typeof entry.id === 'string' &&
+      typeof entry.title === 'string' &&
+      typeof entry.updatedAt === 'string' &&
+      Array.isArray(entry.members) &&
+      Array.isArray(entry.items)
+  )
 
 export const parseClientMessage = (raw: string): ClientMessage | null => {
   let parsed: unknown
@@ -49,6 +61,14 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
     case 'item:remove':
       return typeof parsed.listId === 'string' && typeof parsed.itemId === 'string'
         ? { type: 'item:remove', listId: parsed.listId, itemId: parsed.itemId }
+        : null
+    case 'lists:hello':
+      return typeof parsed.senderId === 'string' && isShoppingListArray(parsed.lists)
+        ? { type: 'lists:hello', senderId: parsed.senderId, lists: parsed.lists }
+        : null
+    case 'lists:state':
+      return typeof parsed.senderId === 'string' && isShoppingListArray(parsed.lists)
+        ? { type: 'lists:state', senderId: parsed.senderId, lists: parsed.lists }
         : null
     default:
       return null
@@ -140,6 +160,22 @@ export function createRealtimeServer(store: ShoppingListStore = new ShoppingList
         if (list) {
           broadcast(message.listId, { type: 'list:updated', list })
         }
+
+        break
+      }
+      case 'lists:hello':
+      case 'lists:state': {
+        // Синхронизация полного состояния: объединяем присланные списки
+        // с хранилищем и рассылаем актуальную версию всем участникам.
+        const merged = store.mergeState(message.lists)
+
+        send(socket, { type: 'lists:state', senderId: 'server', lists: merged })
+
+        wss.clients.forEach((client) => {
+          if (client !== socket) {
+            send(client, { type: 'lists:state', senderId: message.senderId, lists: merged })
+          }
+        })
 
         break
       }

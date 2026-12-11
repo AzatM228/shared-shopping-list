@@ -231,4 +231,57 @@ describe('realtime server', () => {
 
     expect(await client.next()).toEqual({ type: 'error', message: 'Некорректное сообщение' })
   })
+
+  it('синхронизирует полное состояние списков через lists:state', async () => {
+    const first = await connect()
+    const second = await connect()
+
+    await first.next()
+    await second.next()
+
+    const lists = [
+      {
+        id: 'list-1',
+        title: 'Продукты',
+        ownerId: 'user-1',
+        members: [{ id: 'user-1', name: 'Иван', email: 'ivan@example.com', role: 'owner' }],
+        items: [],
+        updatedAt: '2026-03-01T10:00:00.000Z'
+      }
+    ]
+
+    first.send({ type: 'lists:state', senderId: 'client-1', lists })
+
+    const echo = await first.next()
+    const relayed = await second.next()
+
+    expect(echo).toMatchObject({ type: 'lists:state', senderId: 'server' })
+    expect(relayed).toMatchObject({ type: 'lists:state', senderId: 'client-1' })
+    expect(server.store.get('list-1')?.title).toBe('Продукты')
+  })
+
+  it('отдаёт текущее состояние сервера в ответ на lists:hello', async () => {
+    const list = server.store.create({ title: 'Продукты', ownerId: 'user-1' })
+    const client = await connect()
+
+    await client.next()
+    client.send({ type: 'lists:hello', senderId: 'client-1', lists: [] })
+
+    const state = await client.next()
+
+    expect(state.type).toBe('lists:state')
+
+    if (state.type === 'lists:state') {
+      expect(state.lists.map((entry) => entry.id)).toContain(list.id)
+    }
+  })
+
+  it('отклоняет lists:state с некорректным набором списков', async () => {
+    const client = await connect()
+
+    await client.next()
+    client.send({ type: 'lists:state', senderId: 'client-1', lists: 'не массив' })
+
+    expect(await client.next()).toEqual({ type: 'error', message: 'Некорректное сообщение' })
+  })
 })

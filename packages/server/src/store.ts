@@ -22,12 +22,32 @@ export class ShoppingListStore {
     return this.lists.get(listId)
   }
 
+  /**
+   * Объединяет входящее состояние с текущим хранилищем, оставляя
+   * для каждого списка более свежую версию (по полю updatedAt).
+   * Используется протоколом реального времени (`lists:hello`/`lists:state`).
+   */
+  mergeState(incoming: readonly ShoppingList[]): ShoppingList[] {
+    incoming.forEach((list) => {
+      const existing = this.lists.get(list.id)
+      const isNewer =
+        !existing ||
+        new Date(list.updatedAt).getTime() >= new Date(existing.updatedAt).getTime()
+
+      if (isNewer) {
+        this.lists.set(list.id, list)
+      }
+    })
+
+    return this.list()
+  }
+
   create(input: CreateListInput): ShoppingList {
     const list: ShoppingList = {
       id: randomUUID(),
       title: input.title,
       ownerId: input.ownerId,
-      members: [input.ownerId],
+      members: [{ id: input.ownerId, name: input.ownerId, email: '', role: 'owner' }],
       items: [],
       updatedAt: new Date().toISOString()
     }
@@ -97,8 +117,8 @@ export class ShoppingListStore {
       return undefined
     }
 
-    if (!list.members.includes(userId)) {
-      list.members.push(userId)
+    if (!list.members.some((member) => member.id === userId)) {
+      list.members.push({ id: userId, name: userId, email: '', role: 'editor' })
       list.updatedAt = new Date().toISOString()
     }
 

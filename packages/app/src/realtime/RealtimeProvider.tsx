@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { RealtimeClient } from './RealtimeClient'
-import type { SyncEnvelope, SyncStatus } from './RealtimeClient'
+import type { RealtimeTransport, SyncEnvelope, SyncStatus } from './RealtimeClient'
+import { WebSocketRealtimeClient } from './WebSocketRealtimeClient'
 import { RealtimeContext } from './RealtimeContext'
 import type { RealtimeContextValue } from './RealtimeContext'
+import { resolveRealtimeUrl } from '../config/appConfig'
 import type { ShoppingList } from '../types'
 import { createId } from '../utils/id'
 
@@ -11,8 +13,19 @@ export interface RealtimeProviderProps {
   readonly children: ReactNode
 }
 
+/**
+ * Выбирает транспорт синхронизации: сетевой WebSocket, если задан адрес
+ * сервера Node.js, иначе — локальный BroadcastChannel.
+ */
+const createRealtimeClient = (): RealtimeTransport => {
+  const clientId = createId('client')
+  const url = resolveRealtimeUrl()
+
+  return url ? new WebSocketRealtimeClient(clientId, url) : new RealtimeClient(clientId)
+}
+
 export function RealtimeProvider({ children }: RealtimeProviderProps) {
-  const [client] = useState(() => new RealtimeClient(createId('client')))
+  const [client] = useState<RealtimeTransport>(() => createRealtimeClient())
   const [status, setStatus] = useState<SyncStatus>(() => client.getStatus())
 
   useEffect(() => {

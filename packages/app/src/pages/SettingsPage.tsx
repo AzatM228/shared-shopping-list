@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Alert, Card, Checkbox, PageHeader, colors, fontSizes, spacing } from '@shopping-list/shared'
 import { useRealtime } from '../realtime/RealtimeContext'
-import { DEMO_REALTIME_SERVER_URL } from '../config/appConfig'
+import { resolveRealtimeUrl } from '../config/appConfig'
 
 export function SettingsPage() {
   const { status, clientId } = useRealtime()
   const [notify, setNotify] = useState(true)
   const [compact, setCompact] = useState(false)
+  const realtimeUrl = resolveRealtimeUrl() ?? 'локальная синхронизация (BroadcastChannel)'
 
   return (
     <>
@@ -15,7 +16,7 @@ export function SettingsPage() {
         <ul style={{ margin: 0, paddingLeft: spacing.lg, color: colors.textMuted, fontSize: fontSizes.md }}>
           <li>Статус: {status}</li>
           <li>Идентификатор клиента: {clientId}</li>
-          <li>Адрес сервера Node.js: {DEMO_REALTIME_SERVER_URL}</li>
+          <li>Адрес сервера Node.js: {realtimeUrl}</li>
         </ul>
       </Card>
       <Card title="Интерфейс">

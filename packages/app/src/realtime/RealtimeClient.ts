@@ -10,6 +10,21 @@ export interface SyncEnvelope {
 
 const SYNC_CHANNEL_NAME = 'shopping-list-sync'
 
+/**
+ * Общий контракт транспорта синхронизации.
+ * Реализуется локальным (`BroadcastChannel`) и сетевым (`WebSocket`) клиентами,
+ * чтобы провайдер и страницы не зависели от способа связи.
+ */
+export interface RealtimeTransport {
+  readonly clientId: string
+  getStatus: () => SyncStatus
+  connect: () => void
+  disconnect: () => void
+  publish: (lists: readonly ShoppingList[]) => void
+  onMessage: (listener: (envelope: SyncEnvelope) => void) => () => void
+  onStatusChange: (listener: (status: SyncStatus) => void) => () => void
+}
+
 export const isSyncEnvelope = (value: unknown): value is SyncEnvelope => {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -24,7 +39,7 @@ export const isSyncEnvelope = (value: unknown): value is SyncEnvelope => {
   )
 }
 
-export class RealtimeClient {
+export class RealtimeClient implements RealtimeTransport {
   readonly clientId: string
   private status: SyncStatus = 'disconnected'
   private channel: BroadcastChannel | null = null

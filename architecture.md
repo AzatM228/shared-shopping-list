@@ -126,16 +126,18 @@ packages/server/
 
 | Модуль | Назначение |
 | --- | --- |
-| `store.ts` | Класс `ShoppingListStore`: создание списка, добавление/переключение/удаление товара, добавление участника; хранит данные в `Map` |
-| `server.ts` | `createRealtimeServer(store)` — HTTP-сервер со статусным эндпоинтом + `WebSocketServer`, комнаты по `listId`, broadcast обновлений, парсинг клиентских сообщений |
-| `types.ts` | Типы сообщений протокола: `join`, `leave`, `item:add`, `item:toggle`, `item:remove` и ответы `welcome`, `list:snapshot`, `list:updated`, `error` |
+| `store.ts` | Класс `ShoppingListStore`: создание списка, добавление/переключение/удаление товара, добавление участника, объединение присланного состояния (`mergeState`); хранит данные в `Map` |
+| `server.ts` | `createRealtimeServer(store)` — HTTP-сервер со статусным эндпоинтом + `WebSocketServer`, комнаты по `listId`, broadcast обновлений и полного состояния, парсинг клиентских сообщений |
+| `types.ts` | Типы сообщений протокола: `join`, `leave`, `item:add`, `item:toggle`, `item:remove`, `lists:hello`, `lists:state` и ответы `welcome`, `list:snapshot`, `list:updated`, `lists:state`, `error` |
 | `index.ts` | Запуск сервера и вывод адреса |
 
 ### 3.4. Протокол обмена
 
-Клиент → сервер: `join`, `leave`, `item:add`, `item:toggle`, `item:remove`.
-Сервер → клиент: `welcome`, `list:snapshot`, `list:updated`, `error`.
+Клиент → сервер: `join`, `leave`, `item:add`, `item:toggle`, `item:remove`, `lists:hello`, `lists:state`.
+Сервер → клиент: `welcome`, `list:snapshot`, `list:updated`, `lists:state`, `error`.
 Все сообщения — JSON. Валидация входящих сообщений выполняется функцией `parseClientMessage`.
+
+Сообщения `lists:hello`/`lists:state` передают полный набор списков. Сервер объединяет полученное состояние с хранилищем (`mergeState`, «побеждает более свежий `updatedAt`») и рассылает актуальную версию всем подключённым клиентам — так изменения одного участника видны у всех, в том числе с других компьютеров.
 
 ## 4. Основное приложение (`packages/app`)
 
@@ -164,7 +166,7 @@ packages/app/
     ├── vite-env.d.ts
     ├── types.ts           # ShoppingItem, ShoppingList, Member, User
     ├── config/
-    │   └── appConfig.ts   # ROUTES, адрес сервера
+    │   └── appConfig.ts   # ROUTES, вычисление адреса сервера синхронизации
     ├── data/
     │   └── mockData.ts    # демо-данные (текущий пользователь, списки)
     ├── utils/
@@ -173,10 +175,11 @@ packages/app/
     │   ├── AuthContext.ts     # контекст и хук useAuth
     │   └── AuthProvider.tsx   # демо-вход по email
     ├── realtime/
-    │   ├── RealtimeClient.ts      # клиент синхронизации (BroadcastChannel)
-    │   ├── RealtimeContext.ts     # контекст и хук useRealtime
-    │   ├── RealtimeProvider.tsx   # провайдер статуса синхронизации
-    │   └── SyncStatusIndicator.tsx# индикатор статуса (использует Badge из библиотеки)
+    │   ├── RealtimeClient.ts          # локальный клиент синхронизации (BroadcastChannel)
+    │   ├── WebSocketRealtimeClient.ts # сетевой клиент синхронизации (WebSocket, авто-переподключение)
+    │   ├── RealtimeContext.ts         # контекст и хук useRealtime
+    │   ├── RealtimeProvider.tsx       # выбор транспорта и провайдер статуса синхронизации
+    │   └── SyncStatusIndicator.tsx    # индикатор статуса (использует Badge из библиотеки)
     ├── lists/
     │   ├── ListsContext.ts    # контекст, хук useLists, утилиты summarizeProgress/mergeLists
     │   └── ListsProvider.tsx  # состояние списков и операции, публикация изменений
@@ -288,12 +291,14 @@ moduleNameMapper: {
 
 ## 7. Синхронизация в реальном времени
 
-В репозитории предусмотрены два уровня синхронизации:
+Синхронизация выполняется обменом полным состоянием списков. В приложении предусмотрены два взаимозаменяемых транспорта, выбор между которыми делает `RealtimeProvider`:
 
-1. **Сервер реального времени** (`packages/server`) — Node.js + `ws`. Хранит списки в памяти, объединяет клиентов в комнаты по `listId` и рассылает обновления (`list:updated`, `item:add`, `item:toggle`, `item:remove`). Запускается командой `npm run dev:server`.
-2. **Клиентская синхронизация** (`packages/app/src/realtime`) — `RealtimeClient` на `BroadcastChannel`. Обеспечивает обмен состоянием между вкладками одного браузера и позволяет каркасу приложения работать без запущенного сервера (статус `local`). Слой абстрагирован интерфейсом `RealtimeContextValue` (`status`, `clientId`, `publish`, `subscribe`), поэтому подключение WebSocket-клиента к серверу Node.js выполняется заменой реализации без изменения страниц.
+1. **Сетевой транспорт** — `WebSocketRealtimeClient` подключается к серверу Node.js (`packages/server`) и обменивается сообщениями `lists:hello`/`lists:state`. Даёт совместную работу нескольких участников **с разных компьютеров**. Адрес сервера вычисляется из адреса открытой страницы (`ws://<host>:4000`) и может быть переопределён переменной окружения `VITE_REALTIME_URL`. Реализовано авто-переподключение при разрыве связи.
+2. **Локальный транспорт** — `RealtimeClient` на `BroadcastChannel`. Используется, когда адрес сервера недоступен (например, WebSocket не поддерживается), и синхронизирует состояние между вкладками одного браузера (статус `local`).
 
-Слияние входящего состояния выполняется функцией `mergeLists` по правилу «побеждает более свежая версия списка» (сравнение `updatedAt`).
+Оба транспорта реализуют общий интерфейс `RealtimeTransport` (`clientId`, `getStatus`, `connect`, `disconnect`, `publish`, `onMessage`, `onStatusChange`), поэтому страницы не зависят от способа связи.
+
+Слияние входящего состояния выполняется функцией `mergeLists` по правилу «побеждает более свежая версия списка» (сравнение `updatedAt`). Сервер выполняет такое же объединение методом `mergeState`.
 
 ## 8. Используемые библиотеки
 
