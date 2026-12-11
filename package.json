@@ -1,0 +1,21 @@
+{
+  "name": "shared-shopping-list",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Приложение для списка покупок с общим доступом и синхронизацией в реальном времени (Node.js)",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/app"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev": "npm run dev --workspace @shopping-list/app",
+    "dev:server": "npm run dev --workspace @shopping-list/server",
+    "lint": "npm run lint --workspaces --if-present",
+    "lint:fix": "npm run lint:fix --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:coverage": "npm run test:coverage --workspaces --if-present"
+  }
+}
